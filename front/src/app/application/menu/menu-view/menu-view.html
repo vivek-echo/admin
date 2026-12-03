@@ -1,0 +1,441 @@
+<div class="page-header">
+  <h3 class="page-title">
+    <span class="page-title-icon bg-gradient-primary text-white me-2">
+      <i class="mdi mdi-format-list-bulleted"></i>
+    </span>
+    View Menus &amp; Tabs
+  </h3>
+  <nav aria-label="breadcrumb">
+    <ul class="breadcrumb">
+      <li class="breadcrumb-item"><span>Application</span></li>
+      <li class="breadcrumb-item"><span>Menu Management</span></li>
+      <li class="breadcrumb-item active" aria-current="page">View</li>
+    </ul>
+  </nav>
+</div>
+
+<app-menu-tabs-bar [routeHint]="'/application/menu/view'" />
+
+<!-- Summary Filter Cards -->
+<div class="row mb-2">
+  <div class="col-6 col-md-3 col-lg mb-3">
+    <button
+      type="button"
+      class="card w-100 text-start border menu-stat-card"
+      [class.border-primary]="filterType() === ''"
+      (click)="setTypeFilter('')"
+    >
+      <div class="card-body py-3 px-3">
+        <div class="text-muted small">All Items</div>
+        <h4 class="mb-0 mt-1 fw-bold">{{ stats().total }}</h4>
+      </div>
+    </button>
+  </div>
+  <div class="col-6 col-md-3 col-lg mb-3">
+    <button
+      type="button"
+      class="card w-100 text-start border menu-stat-card"
+      [class.border-primary]="filterType() === 1"
+      (click)="setTypeFilter(1)"
+    >
+      <div class="card-body py-3 px-3">
+        <div class="text-muted small">1 &rarr; Main Menu</div>
+        <h4 class="mb-0 mt-1 fw-bold text-primary">{{ stats().mainMenu }}</h4>
+      </div>
+    </button>
+  </div>
+  <div class="col-6 col-md-3 col-lg mb-3">
+    <button
+      type="button"
+      class="card w-100 text-start border menu-stat-card"
+      [class.border-info]="filterType() === 2"
+      (click)="setTypeFilter(2)"
+    >
+      <div class="card-body py-3 px-3">
+        <div class="text-muted small">2 &rarr; Sub-Menu</div>
+        <h4 class="mb-0 mt-1 fw-bold text-info">{{ stats().subMenu }}</h4>
+      </div>
+    </button>
+  </div>
+  <div class="col-6 col-md-3 col-lg mb-3">
+    <button
+      type="button"
+      class="card w-100 text-start border menu-stat-card"
+      [class.border-success]="filterType() === 3"
+      (click)="setTypeFilter(3)"
+    >
+      <div class="card-body py-3 px-3">
+        <div class="text-muted small">3 &rarr; Tabs</div>
+        <h4 class="mb-0 mt-1 fw-bold text-success">{{ stats().tabs }}</h4>
+      </div>
+    </button>
+  </div>
+  <div class="col-12 col-md-3 col-lg mb-3">
+    <button
+      type="button"
+      class="card w-100 text-start border menu-stat-card"
+      [class.border-warning]="filterType() === 4"
+      (click)="setTypeFilter(4)"
+    >
+      <div class="card-body py-3 px-3">
+        <div class="text-muted small">4 &rarr; Take-Action</div>
+        <h4 class="mb-0 mt-1 fw-bold text-warning">{{ stats().takeAction }}</h4>
+      </div>
+    </button>
+  </div>
+</div>
+
+@if (errorMessage()) {
+  <div class="alert alert-danger d-flex align-items-center justify-content-between" role="alert">
+    <span><i class="mdi mdi-alert-circle-outline me-2"></i>{{ errorMessage() }}</span>
+    <button type="button" class="btn-close" aria-label="Close" (click)="errorMessage.set(null)"></button>
+  </div>
+}
+
+@if (statusMessage()) {
+  <div class="alert alert-success d-flex align-items-center justify-content-between" role="alert">
+    <span><i class="mdi mdi-check-circle-outline me-2"></i>{{ statusMessage() }}</span>
+    <button type="button" class="btn-close" aria-label="Close" (click)="statusMessage.set(null)"></button>
+  </div>
+}
+
+<div class="card">
+  <div class="card-body">
+    <!-- Toolbar -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+      <div class="d-flex flex-wrap align-items-center gap-2 flex-grow-1">
+        <div class="input-group input-group-sm" style="max-width: 260px">
+          <span class="input-group-text"><i class="mdi mdi-magnify"></i></span>
+          <input
+            type="text"
+            class="form-control"
+            placeholder="Search name, route, icon..."
+            [value]="searchTerm()"
+            (input)="searchTerm.set($any($event.target).value)"
+          />
+        </div>
+
+        <select
+          class="form-select form-select-sm"
+          style="max-width: 190px"
+          aria-label="Filter by menu type"
+          [value]="filterType()"
+          (change)="setTypeFilterFromSelect($any($event.target).value)"
+        >
+          <option value="">All Menu Types</option>
+          @for (opt of menuTypeOptions; track opt.value) {
+            <option [value]="opt.value">{{ opt.label }}</option>
+          }
+        </select>
+
+        <select
+          class="form-select form-select-sm"
+          style="max-width: 140px"
+          aria-label="Filter by status"
+          [value]="filterStatus()"
+          (change)="setStatusFilter($any($event.target).value)"
+        >
+          <option value="">All Status</option>
+          <option value="1">Active</option>
+          <option value="0">Inactive</option>
+        </select>
+
+        @if (searchTerm() || filterType() !== '' || filterStatus() !== '') {
+          <button type="button" class="btn btn-sm btn-outline-secondary" (click)="clearFilters()">
+            Clear
+          </button>
+        }
+      </div>
+
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <div class="btn-group btn-group-sm" role="group" aria-label="View mode">
+          <button
+            type="button"
+            class="btn"
+            [class.btn-gradient-primary]="viewMode() === 'table'"
+            [class.btn-outline-secondary]="viewMode() !== 'table'"
+            (click)="viewMode.set('table')"
+          >
+            <i class="mdi mdi-table me-1"></i>Table
+          </button>
+          <button
+            type="button"
+            class="btn"
+            [class.btn-gradient-primary]="viewMode() === 'tree'"
+            [class.btn-outline-secondary]="viewMode() !== 'tree'"
+            (click)="viewMode.set('tree')"
+          >
+            <i class="mdi mdi-file-tree me-1"></i>Hierarchy
+          </button>
+        </div>
+
+        <button
+          type="button"
+          class="btn btn-sm btn-outline-secondary"
+          title="Refresh menus"
+          [disabled]="menuService.loadingList()"
+          (click)="refreshMenus()"
+        >
+          <i class="mdi mdi-refresh"></i>
+        </button>
+
+        @if (canAdd()) {
+          <a routerLink="/application/menu/add" class="btn btn-sm btn-gradient-primary">
+            <i class="mdi mdi-plus me-1"></i>Add Menu
+          </a>
+        }
+      </div>
+    </div>
+
+    @if (menuService.loadingList() && menuService.menus().length === 0) {
+      <div class="text-center py-5">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Loading...</span>
+        </div>
+        <p class="text-muted mt-2 mb-0">Loading menus...</p>
+      </div>
+    } @else if (filteredMenus().length === 0) {
+      <div class="text-center py-5">
+        <i class="mdi mdi-menu display-4 text-muted"></i>
+        <h5 class="mt-3 mb-1">No menus found</h5>
+        <p class="text-muted mb-3">
+          Try clearing your filters or create a new menu, sub-menu, tab, or take-action item.
+        </p>
+        @if (canAdd()) {
+          <a routerLink="/application/menu/add" class="btn btn-gradient-primary btn-sm">
+            <i class="mdi mdi-plus me-1"></i>Create First Menu
+          </a>
+        }
+      </div>
+    } @else if (viewMode() === 'table') {
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Order</th>
+              <th>Menu Name</th>
+              <th>Menu Type</th>
+              <th>Parent</th>
+              <th>Menu Routing</th>
+              <th>Icon</th>
+              <th>Status</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of filteredMenus(); track item.id) {
+              <tr>
+                <td>
+                  <span class="badge bg-secondary">{{ item.menuOrder }}</span>
+                </td>
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    <i [class]="iconClass(item.menuIcon) + ' text-primary fs-5'"></i>
+                    <span class="fw-semibold">{{ item.menuName }}</span>
+                  </div>
+                </td>
+                <td>
+                  <label class="badge mb-0" [class]="typeOption(item.menuType).badgeClass">
+                    {{ typeOption(item.menuType).label }}
+                  </label>
+                </td>
+                <td class="text-muted small">
+                  {{ menuService.getHierarchyLabel(item) || 'Top Level' }}
+                </td>
+                <td>
+                  @if (menuService.isNavigableRoute(item.menuRouting)) {
+                    <a
+                      [routerLink]="item.menuRouting"
+                      class="text-decoration-none font-monospace small"
+                    >
+                      {{ item.menuRouting }}
+                    </a>
+                  } @else if (item.menuRouting) {
+                    <code class="small">{{ item.menuRouting }}</code>
+                  } @else {
+                    <span class="text-muted">—</span>
+                  }
+                </td>
+                <td>
+                  @if (item.menuIcon) {
+                    <code class="small">{{ item.menuIcon }}</code>
+                  } @else {
+                    <span class="text-muted">—</span>
+                  }
+                </td>
+                <td>
+                  <button
+                    type="button"
+                    class="btn btn-sm p-0 border-0 bg-transparent"
+                    title="Click to toggle status"
+                    [disabled]="isMutating()"
+                    (click)="toggleStatus(item)"
+                  >
+                    <label
+                      class="badge mb-0"
+                      style="cursor: pointer"
+                      [class.badge-gradient-success]="item.status === 1"
+                      [class.badge-gradient-secondary]="item.status !== 1"
+                    >
+                      {{ item.status === 1 ? 'ACTIVE' : 'INACTIVE' }}
+                    </label>
+                  </button>
+                </td>
+                <td class="text-end">
+                  <div class="d-inline-flex gap-1">
+                    @if (item.menuType !== 4 && canAdd()) {
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-info"
+                        title="Add child item"
+                        (click)="addChildFor(item)"
+                      >
+                        <i class="mdi mdi-plus"></i>
+                      </button>
+                    }
+                    <a
+                      [routerLink]="['/application/menu/edit', item.id]"
+                      class="btn btn-sm btn-outline-primary"
+                      title="Edit"
+                    >
+                      <i class="mdi mdi-pencil"></i>
+                    </a>
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-danger"
+                      title="Delete"
+                      (click)="openDeleteConfirm(item)"
+                    >
+                      <i class="mdi mdi-delete"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <!-- Hierarchy Tree View -->
+      <div class="list-group">
+        @for (row of hierarchyRows(); track row.item.id) {
+          <div
+            class="list-group-item d-flex flex-wrap align-items-center justify-content-between gap-2"
+            [style.padding-left.rem]="1 + row.depth * 1.75"
+          >
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              @if (row.depth > 0) {
+                <i class="mdi mdi-subdirectory-arrow-right text-muted"></i>
+              }
+              <i [class]="iconClass(row.item.menuIcon) + ' text-primary fs-5'"></i>
+              <span class="fw-semibold">{{ row.item.menuName }}</span>
+              <label class="badge mb-0" [class]="typeOption(row.item.menuType).badgeClass">
+                {{ typeOption(row.item.menuType).shortLabel }}
+              </label>
+              <span class="badge bg-secondary">Order {{ row.item.menuOrder }}</span>
+              @if (row.item.menuRouting) {
+                <code class="small ms-1">{{ row.item.menuRouting }}</code>
+              }
+            </div>
+
+            <div class="d-flex align-items-center gap-2">
+              <button
+                type="button"
+                class="btn btn-sm p-0 border-0 bg-transparent"
+                [disabled]="isMutating()"
+                (click)="toggleStatus(row.item)"
+              >
+                <label
+                  class="badge mb-0"
+                  style="cursor: pointer"
+                  [class.badge-gradient-success]="row.item.status === 1"
+                  [class.badge-gradient-secondary]="row.item.status !== 1"
+                >
+                  {{ row.item.status === 1 ? 'ACTIVE' : 'INACTIVE' }}
+                </label>
+              </button>
+              @if (row.item.menuType !== 4 && canAdd()) {
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-info"
+                  title="Add child item"
+                  (click)="addChildFor(row.item)"
+                >
+                  <i class="mdi mdi-plus"></i>
+                </button>
+              }
+              <a
+                [routerLink]="['/application/menu/edit', row.item.id]"
+                class="btn btn-sm btn-outline-primary"
+                title="Edit"
+              >
+                <i class="mdi mdi-pencil"></i>
+              </a>
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-danger"
+                title="Delete"
+                (click)="openDeleteConfirm(row.item)"
+              >
+                <i class="mdi mdi-delete"></i>
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+@if (pendingDelete(); as target) {
+  <div class="modal d-block" tabindex="-1" role="dialog" style="background: rgba(0, 0, 0, 0.55)">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">
+            <i class="mdi mdi-alert-outline text-danger me-2"></i>Confirm Delete
+          </h5>
+          <button
+            type="button"
+            class="btn-close"
+            aria-label="Close"
+            (click)="cancelDelete()"
+          ></button>
+        </div>
+        <div class="modal-body">
+          <p class="mb-2">
+            Are you sure you want to delete
+            <strong>{{ target.menuName }}</strong>
+            ({{ typeOption(target.menuType).shortLabel }})?
+          </p>
+          @if (pendingDeleteChildCount() > 0) {
+            <div class="alert alert-warning mb-0 py-2 small">
+              <i class="mdi mdi-alert me-1"></i>
+              This will also delete
+              <strong>{{ pendingDeleteChildCount() }}</strong> nested child item(s) under it.
+            </div>
+          }
+        </div>
+        <div class="modal-footer">
+          <button
+            type="button"
+            class="btn btn-outline-secondary btn-sm"
+            [disabled]="isMutating()"
+            (click)="cancelDelete()"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            class="btn btn-danger btn-sm"
+            [disabled]="isMutating()"
+            (click)="confirmDelete()"
+          >
+            {{ isMutating() ? 'Deleting...' : 'Delete' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

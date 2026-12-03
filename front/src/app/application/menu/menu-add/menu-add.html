@@ -1,0 +1,402 @@
+<div class="page-header">
+  <h3 class="page-title">
+    <span class="page-title-icon bg-gradient-primary text-white me-2">
+      <i class="mdi" [class.mdi-plus-box]="!isEditMode()" [class.mdi-pencil]="isEditMode()"></i>
+    </span>
+    {{ isEditMode() ? 'Edit Menu / Tab' : 'Add Menu / Tab' }}
+  </h3>
+  <nav aria-label="breadcrumb">
+    <ul class="breadcrumb">
+      <li class="breadcrumb-item"><span>Application</span></li>
+      <li class="breadcrumb-item">
+        <a routerLink="/application/menu/view" class="text-decoration-none">Menu Management</a>
+      </li>
+      <li class="breadcrumb-item active" aria-current="page">
+        {{ isEditMode() ? 'Edit' : 'Add' }}
+      </li>
+    </ul>
+  </nav>
+</div>
+
+<app-menu-tabs-bar [routeHint]="'/application/menu/add'" />
+
+<div class="row">
+  <div class="col-lg-8 grid-margin stretch-card">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+          <div>
+            <h4 class="card-title mb-1">
+              {{ isEditMode() ? 'Update Navigation Item' : 'Create Dynamic Menu / Tab Item' }}
+            </h4>
+            <p class="card-description mb-0 text-muted">
+              Configure Main Menus (1), Sub-Menus (2), Tabs (3), and Take-Actions (4).
+            </p>
+          </div>
+          <a routerLink="/application/menu/view" class="btn btn-outline-secondary btn-sm">
+            <i class="mdi mdi-format-list-bulleted me-1"></i>View All Menus
+          </a>
+        </div>
+
+        @if (errorMessage()) {
+          <div class="alert alert-danger d-flex align-items-center" role="alert">
+            <i class="mdi mdi-alert-circle-outline me-2 fs-5"></i>
+            <span>{{ errorMessage() }}</span>
+          </div>
+        }
+
+        @if (successMessage()) {
+          <div
+            class="alert alert-success d-flex flex-wrap align-items-center justify-content-between gap-2"
+            role="alert"
+          >
+            <div class="d-flex align-items-center">
+              <i class="mdi mdi-check-circle-outline me-2 fs-5"></i>
+              <span>{{ successMessage() }}</span>
+            </div>
+            <a routerLink="/application/menu/view" class="btn btn-sm btn-success">
+              Go to View Menus
+            </a>
+          </div>
+        }
+
+        @if (isLoadingRecord()) {
+          <div class="text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="text-muted mt-2 mb-0">Loading menu configuration...</p>
+          </div>
+        } @else {
+          <form [formGroup]="menuForm" (ngSubmit)="onSubmit(false)">
+            <!-- Menu Type Quick Pills -->
+            <div class="mb-3">
+              <label class="form-label fw-semibold" for="menuType">
+                Menu Type <span class="text-danger">*</span>
+              </label>
+              <select
+                id="menuType"
+                class="form-select"
+                formControlName="menuType"
+                (change)="onMenuTypeChange($any($event.target).value)"
+              >
+                @for (opt of menuTypeOptions; track opt.value) {
+                  <option [ngValue]="opt.value">{{ opt.label }}</option>
+                }
+              </select>
+              <div class="d-flex flex-wrap gap-2 mt-2">
+                @for (opt of menuTypeOptions; track opt.value) {
+                  <button
+                    type="button"
+                    class="btn btn-sm"
+                    [class.btn-gradient-primary]="selectedMenuType() === opt.value"
+                    [class.btn-outline-secondary]="selectedMenuType() !== opt.value"
+                    (click)="onMenuTypeChange(opt.value)"
+                  >
+                    {{ opt.label }}
+                  </button>
+                }
+              </div>
+              <small class="form-text text-muted d-block mt-1">
+                {{ selectedTypeInfo().description }}
+              </small>
+            </div>
+
+            <!-- Parent Menu Selector (for types 2, 3, 4) -->
+            @if (requiresParent()) {
+              <div class="mb-3">
+                <label class="form-label fw-semibold" for="parentId">
+                  {{ parentFieldLabel() }} <span class="text-danger">*</span>
+                </label>
+                <select
+                  id="parentId"
+                  class="form-select"
+                  formControlName="parentId"
+                  [class.is-invalid]="
+                    menuForm.controls.parentId.invalid && menuForm.controls.parentId.touched
+                  "
+                >
+                  <option [ngValue]="null">-- Select {{ parentFieldLabel() }} --</option>
+                  @for (option of parentOptions(); track option.id) {
+                    <option [ngValue]="option.id">{{ formatParentOption(option) }}</option>
+                  }
+                </select>
+                @if (menuForm.controls.parentId.invalid && menuForm.controls.parentId.touched) {
+                  <div class="invalid-feedback">
+                    Please select a parent for this {{ selectedTypeInfo().shortLabel }}.
+                  </div>
+                }
+                @if (parentOptions().length === 0) {
+                  <small class="text-warning d-block mt-1">
+                    <i class="mdi mdi-information-outline me-1"></i>
+                    No eligible parent item exists yet. Create a Main Menu first.
+                  </small>
+                }
+              </div>
+            }
+
+            <div class="row">
+              <!-- Menu Name -->
+              <div class="col-md-6 mb-3">
+                <label class="form-label fw-semibold" for="menuName">
+                  Menu Name <span class="text-danger">*</span>
+                </label>
+                <input
+                  id="menuName"
+                  type="text"
+                  class="form-control"
+                  formControlName="menuName"
+                  placeholder="e.g. Products, Add Menu, Export"
+                  [class.is-invalid]="
+                    menuForm.controls.menuName.invalid && menuForm.controls.menuName.touched
+                  "
+                />
+                @if (menuForm.controls.menuName.invalid && menuForm.controls.menuName.touched) {
+                  <div class="invalid-feedback">Menu Name is required (max 150 characters).</div>
+                }
+              </div>
+
+              <!-- Menu Order -->
+              <div class="col-md-6 mb-3">
+                <label class="form-label fw-semibold" for="menuOrder">
+                  Menu Order <span class="text-danger">*</span>
+                </label>
+                <input
+                  id="menuOrder"
+                  type="number"
+                  min="0"
+                  step="1"
+                  class="form-control"
+                  formControlName="menuOrder"
+                  (input)="onOrderInput()"
+                  [class.is-invalid]="
+                    menuForm.controls.menuOrder.invalid && menuForm.controls.menuOrder.touched
+                  "
+                />
+                @if (menuForm.controls.menuOrder.invalid && menuForm.controls.menuOrder.touched) {
+                  <div class="invalid-feedback">Menu Order must be 0 or greater.</div>
+                }
+              </div>
+            </div>
+
+            <!-- Menu Routing -->
+            <div class="mb-3">
+              <label class="form-label fw-semibold" for="menuRouting">
+                Menu Routing
+                @if (requiresRouting()) {
+                  <span class="text-danger">*</span>
+                }
+              </label>
+              <input
+                id="menuRouting"
+                type="text"
+                class="form-control"
+                formControlName="menuRouting"
+                [placeholder]="routingPlaceholder()"
+                [class.is-invalid]="
+                  menuForm.controls.menuRouting.invalid && menuForm.controls.menuRouting.touched
+                "
+              />
+              @if (menuForm.controls.menuRouting.invalid && menuForm.controls.menuRouting.touched) {
+                <div class="invalid-feedback">
+                  Menu Routing is required for {{ selectedTypeInfo().shortLabel }}.
+                </div>
+              }
+              <small class="form-text text-muted">{{ routingHint() }}</small>
+            </div>
+
+            <!-- Menu Icon -->
+            <div class="mb-3">
+              <label class="form-label fw-semibold" for="menuIcon">Menu Icon</label>
+              <div class="input-group">
+                <span class="input-group-text" title="Live icon preview">
+                  <i [class]="previewIconClass()"></i>
+                </span>
+                <input
+                  id="menuIcon"
+                  type="text"
+                  class="form-control"
+                  formControlName="menuIcon"
+                  placeholder="e.g. mdi mdi-home or mdi-home"
+                />
+                <button
+                  type="button"
+                  class="btn btn-outline-primary"
+                  (click)="toggleIconPicker()"
+                >
+                  <i class="mdi mdi-palette-swatch me-1"></i>
+                  {{ showIconPicker() ? 'Hide Icons' : 'Pick Icon' }}
+                </button>
+              </div>
+              <small class="form-text text-muted">
+                Supports Material Design Icons (<code>mdi mdi-home</code> or <code>mdi-home</code>),
+                Font Awesome, or Themify classes.
+              </small>
+
+              @if (showIconPicker()) {
+                <div class="card border mt-2 icon-picker-panel">
+                  <div class="card-body p-3">
+                    <div class="input-group input-group-sm mb-2">
+                      <span class="input-group-text"><i class="mdi mdi-magnify"></i></span>
+                      <input
+                        type="text"
+                        class="form-control"
+                        placeholder="Search icons (e.g. home, chart, account, tab)..."
+                        [value]="iconSearch()"
+                        (input)="iconSearch.set($any($event.target).value)"
+                      />
+                    </div>
+                    <div class="d-flex flex-wrap gap-2 icon-picker-grid">
+                      @for (item of filteredIcons(); track item.iconClass) {
+                        <button
+                          type="button"
+                          class="btn btn-sm d-inline-flex align-items-center gap-1"
+                          [class.btn-gradient-primary]="menuForm.controls.menuIcon.value === item.iconClass"
+                          [class.btn-outline-secondary]="menuForm.controls.menuIcon.value !== item.iconClass"
+                          (click)="selectIcon(item.iconClass)"
+                        >
+                          <i [class]="item.iconClass"></i>
+                          <span>{{ item.label }}</span>
+                        </button>
+                      }
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+
+            <!-- Active Status -->
+            <div class="mb-4">
+              <div class="form-check form-switch">
+                <input
+                  id="menuStatus"
+                  type="checkbox"
+                  class="form-check-input"
+                  role="switch"
+                  formControlName="status"
+                />
+                <label class="form-check-label fw-semibold" for="menuStatus">
+                  Active (visible in dynamic navigation)
+                </label>
+              </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="d-flex flex-wrap gap-2">
+              <button
+                type="submit"
+                class="btn btn-gradient-primary"
+                [disabled]="isSubmitting()"
+              >
+                <i class="mdi mdi-content-save me-1"></i>
+                {{
+                  isSubmitting()
+                    ? 'Saving...'
+                    : isEditMode()
+                      ? 'Update Menu'
+                      : 'Save Menu'
+                }}
+              </button>
+
+              @if (!isEditMode()) {
+                <button
+                  type="button"
+                  class="btn btn-gradient-info"
+                  [disabled]="isSubmitting()"
+                  (click)="onSubmit(true)"
+                >
+                  <i class="mdi mdi-plus-circle-outline me-1"></i>
+                  Save &amp; Add Another
+                </button>
+              }
+
+              <button
+                type="button"
+                class="btn btn-light"
+                [disabled]="isSubmitting()"
+                (click)="onReset()"
+              >
+                <i class="mdi mdi-refresh me-1"></i>Reset
+              </button>
+
+              <a routerLink="/application/menu/view" class="btn btn-outline-secondary ms-auto">
+                Cancel
+              </a>
+            </div>
+          </form>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Preview Panel -->
+  <div class="col-lg-4 grid-margin stretch-card">
+    <div class="card">
+      <div class="card-body">
+        <h4 class="card-title">
+          <i class="mdi mdi-eye-outline text-primary me-2"></i>Live Preview
+        </h4>
+        <p class="text-muted small mb-3">
+          Preview how this entry will appear once saved.
+        </p>
+
+        <div class="p-3 rounded border mb-3 preview-box">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <label class="badge mb-0" [class]="selectedTypeInfo().badgeClass">
+              {{ selectedTypeInfo().label }}
+            </label>
+            <span class="badge bg-secondary">Order #{{ previewOrder() }}</span>
+          </div>
+
+          @if (selectedMenuType() === 1 || selectedMenuType() === 2) {
+            <div class="mt-3 p-2 rounded border d-flex align-items-center justify-content-between">
+              <span class="fw-medium">
+                {{ previewName() || 'Menu Title' }}
+              </span>
+              <i [class]="previewIconClass() + ' text-primary fs-5'"></i>
+            </div>
+          } @else if (selectedMenuType() === 3) {
+            <ul class="nav nav-tabs mt-3">
+              <li class="nav-item">
+                <span class="nav-link active d-inline-flex align-items-center gap-2">
+                  <i [class]="previewIconClass()"></i>
+                  <span>{{ previewName() || 'Tab Title' }}</span>
+                </span>
+              </li>
+            </ul>
+          } @else {
+            <div class="mt-3">
+              <button type="button" class="btn btn-sm btn-gradient-primary">
+                <i [class]="previewIconClass() + ' me-1'"></i>
+                {{ previewName() || 'Action Label' }}
+              </button>
+            </div>
+          }
+
+          <div class="mt-3 small text-muted">
+            <div><strong>Parent:</strong> {{ selectedParentLabel() }}</div>
+            <div><strong>Routing:</strong> <code>{{ previewRouting() || '—' }}</code></div>
+            <div>
+              <strong>Status:</strong>
+              <span [class.text-success]="previewStatus() === 1" [class.text-danger]="previewStatus() === 0">
+                {{ previewStatus() === 1 ? 'Active' : 'Inactive' }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <h6 class="fw-semibold mb-2">Menu Type Reference</h6>
+        <ul class="list-unstyled small text-muted mb-0 d-flex flex-column gap-2">
+          @for (opt of menuTypeOptions; track opt.value) {
+            <li class="d-flex align-items-start gap-2">
+              <label class="badge mb-0 flex-shrink-0" [class]="opt.badgeClass">
+                {{ opt.value }}
+              </label>
+              <span><strong>{{ opt.shortLabel }}:</strong> {{ opt.description }}</span>
+            </li>
+          }
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>

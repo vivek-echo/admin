@@ -1,0 +1,34 @@
+@if (hasTabs()) {
+  <div class="card mb-4 dynamic-tabs-bar">
+    <div class="card-body py-2 px-3">
+      <ul class="nav nav-tabs border-bottom-0 mb-0 flex-wrap" role="tablist">
+        @for (tab of context().tabs; track tab.id) {
+          <li class="nav-item" role="presentation">
+            @if (menuService.isNavigableRoute(tab.menuRouting)) {
+              <a
+                class="nav-link d-inline-flex align-items-center gap-2"
+                [routerLink]="tab.menuRouting"
+                routerLinkActive="active"
+                [class.active]="isTabActive(tab)"
+                (click)="onTabClick(tab)"
+              >
+                <i [class]="iconClass(tab.menuIcon, 'mdi mdi-tab')"></i>
+                <span>{{ tab.menuName }}</span>
+              </a>
+            } @else {
+              <button
+                type="button"
+                class="nav-link d-inline-flex align-items-center gap-2"
+                [class.active]="isTabActive(tab)"
+                (click)="onTabClick(tab)"
+              >
+                <i [class]="iconClass(tab.menuIcon, 'mdi mdi-tab')"></i>
+                <span>{{ tab.menuName }}</span>
+              </button>
+            }
+          </li>
+        }
+      </ul>
+    </div>
+  </div>
+}

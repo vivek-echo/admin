@@ -1,0 +1,289 @@
+/* You can add global styles to this file, and also import other style files */
+nav.sidebar .nav .nav-item .nav-link:focus,
+nav.sidebar .nav .nav-item .nav-link:focus-visible
+  outline: 0
+  box-shadow: none
+
+nav.sidebar .nav .nav-item.nav-profile .nav-link
+  gap: 0.75rem
+
+nav.sidebar .nav .nav-item.nav-profile .nav-link .nav-profile-image
+  flex-shrink: 0
+
+nav.sidebar .nav .nav-item.nav-profile .nav-link .nav-profile-text
+  margin-left: 0
+  min-width: 0
+  flex: 1
+  overflow: hidden
+
+nav.sidebar .nav .nav-item.nav-profile .nav-link .nav-profile-text span
+  display: block
+  overflow: hidden
+  text-overflow: ellipsis
+  white-space: nowrap
+
+nav.sidebar .nav .nav-item.nav-profile .nav-link .nav-profile-badge
+  flex-shrink: 0
+  margin-left: 0.25rem
+
+nav.navbar .navbar-brand-wrapper a.navbar-brand.brand-logo
+  padding-left: 1.75rem
+  padding-right: 1rem
+  display: flex
+  align-items: center
+
+nav.navbar .navbar-brand-wrapper a.navbar-brand.brand-logo img
+  width: 200px
+  max-width: 100%
+  height: auto
+  max-height: 46px
+  margin: 0
+  object-fit: contain
+
+nav.navbar .navbar-brand-wrapper a.navbar-brand.brand-logo-mini
+  padding: 0
+  text-align: center
+  align-items: center
+  justify-content: center
+  width: 100%
+  height: 100%
+
+nav.navbar .navbar-brand-wrapper a.navbar-brand.brand-logo-mini img
+  width: 36px
+  height: 36px
+  margin: 0
+  object-fit: contain
+
+@media (min-width: 992px)
+  body.sidebar-icon-only nav.navbar .navbar-brand-wrapper a.navbar-brand.brand-logo
+    display: none
+
+  body.sidebar-icon-only nav.navbar .navbar-brand-wrapper a.navbar-brand.brand-logo-mini
+    display: flex
+
+@media (max-width: 991px)
+  nav.navbar .navbar-brand-wrapper a.navbar-brand.brand-logo
+    display: none
+
+  nav.navbar .navbar-brand-wrapper a.navbar-brand.brand-logo-mini
+    display: flex
+
+.auth .auth-form-light .brand-logo img
+  width: 210px
+  max-width: 100%
+  height: auto
+  object-fit: contain
+
+.navbar .navbar-menu-wrapper .navbar-nav .nav-item.nav-theme-toggle .theme-toggle-btn
+  color: inherit
+  text-decoration: none
+  cursor: pointer
+
+body.dark-theme
+  background-color: #110e17
+  color: #e5e2ee
+
+body.dark-theme nav.navbar.default-layout-navbar
+  background-color: #18151e
+  border-bottom: 1px solid #2b2638
+
+body.dark-theme nav.navbar.default-layout-navbar .navbar-brand-wrapper
+  background: #18151e
+
+body.dark-theme nav.navbar.default-layout-navbar .navbar-menu-wrapper
+  background: #18151e
+  color: #c8c4d4
+
+body.dark-theme nav.navbar.default-layout-navbar .navbar-menu-wrapper .navbar-nav .nav-item .nav-link
+  color: #c8c4d4
+
+body.dark-theme nav.navbar.default-layout-navbar .navbar-menu-wrapper .nav-profile-text p
+  color: #f3f1f7 !important
+
+body.dark-theme nav.navbar.default-layout-navbar .navbar-menu-wrapper .search-field .input-group input
+  color: #f3f1f7
+
+body.dark-theme nav.navbar.default-layout-navbar .navbar-menu-wrapper .search-field .input-group input::placeholder
+  color: #9c9fa6
+
+body.dark-theme nav.navbar.default-layout-navbar .navbar-menu-wrapper .count-indicator .count-symbol
+  border-color: #18151e
+
+body.dark-theme nav.navbar.default-layout-navbar .navbar-menu-wrapper .navbar-nav .nav-item.dropdown .navbar-dropdown
+  background: #221e2b
+  border: 1px solid #352f44
+  color: #e2dfec
+
+body.dark-theme nav.navbar.default-layout-navbar .navbar-menu-wrapper .navbar-nav .nav-item.dropdown .navbar-dropdown .dropdown-item
+  color: #e2dfec
+
+body.dark-theme nav.navbar.default-layout-navbar .navbar-menu-wrapper .navbar-nav .nav-item.dropdown .navbar-dropdown .dropdown-item:hover
+  background: #2d2738
+  color: #ffffff
+
+body.dark-theme nav.navbar.default-layout-navbar .navbar-menu-wrapper .navbar-nav .nav-item.dropdown .navbar-dropdown .dropdown-divider
+  border-top-color: #352f44
+
+body.dark-theme nav.sidebar
+  border-right: 1px solid #2b2638
+
+body.dark-theme nav.sidebar .nav .nav-item.nav-profile .nav-link .nav-profile-text .text-secondary
+  color: #a9a3b8 !important
+
+body.dark-theme .content-wrapper
+  background: #110e17
+
+body.dark-theme .page-title
+  color: #f3f1f7
+
+body.dark-theme .breadcrumb .breadcrumb-item.active
+  color: #b7b1c8
+
+body.dark-theme .card:not([class*="bg-gradient-"])
+  background: #1c1824
+  color: #e5e2ee
+  border: 1px solid #2c2638
+
+body.dark-theme .card:not([class*="bg-gradient-"]) .card-title
+  color: #f3f1f7
+
+body.dark-theme .table
+  --bs-table-bg: transparent
+  --bs-table-color: #e5e2ee
+  --bs-table-border-color: #2f293d
+  color: #e5e2ee
+
+body.dark-theme .table thead th
+  color: #b7b1c8
+  border-bottom-color: #2f293d
+
+body.dark-theme .table tbody td
+  color: #e5e2ee
+  border-bottom-color: #2f293d
+
+body.dark-theme .footer
+  background: #110e17
+  border-top-color: #2b2638
+  color: #a9a3b8
+
+body.dark-theme .footer .text-muted
+  color: #9d97ad !important
+
+body.dark-theme .auth .auth-form-light
+  background: #1c1824
+  color: #e5e2ee
+  border: 1px solid #2f293d
+
+body.dark-theme .auth .auth-form-light h4
+  color: #f3f1f7
+
+body.dark-theme .auth .auth-form-light h6,
+body.dark-theme .auth .auth-form-light .form-check-label
+  color: #b7b1c8 !important
+
+body.dark-theme .auth .auth-form-light .form-control
+  color: #f3f1f7
+  border-color: #3d3550
+
+body.dark-theme .auth .auth-form-light .form-control::placeholder
+  color: #8c869e
+
+body.dark-theme .auth .auth-form-light .btn-outline-secondary
+  border-color: #3d3550
+  color: #c8c4d4
+
+.dynamic-tabs-bar .nav-tabs .nav-link
+  color: #6c7293
+  border: 1px solid transparent
+  border-radius: 0.375rem 0.375rem 0 0
+  padding: 0.55rem 1rem
+  font-weight: 500
+
+.dynamic-tabs-bar .nav-tabs .nav-link.active
+  color: #b66dff
+  border-color: #ebedf2 #ebedf2 #ffffff
+  border-bottom: 2px solid #b66dff
+  font-weight: 600
+
+.menu-stat-card
+  transition: transform 0.15s ease, box-shadow 0.15s ease
+  cursor: pointer
+
+.menu-stat-card:hover
+  transform: translateY(-2px)
+
+.icon-picker-grid
+  max-height: 210px
+  overflow-y: auto
+
+body.dark-theme .form-control,
+body.dark-theme .form-select
+  background-color: #16131d
+  color: #f3f1f7
+  border-color: #352f44
+
+body.dark-theme .form-control:focus,
+body.dark-theme .form-select:focus
+  background-color: #16131d
+  color: #f3f1f7
+  border-color: #b66dff
+  box-shadow: 0 0 0 0.2rem rgba(182, 109, 255, 0.2)
+
+body.dark-theme .input-group-text
+  background-color: #241f30
+  color: #d6d2e4
+  border-color: #352f44
+
+body.dark-theme .dynamic-tabs-bar .nav-tabs
+  border-bottom-color: #2f293d
+
+body.dark-theme .dynamic-tabs-bar .nav-tabs .nav-link
+  color: #b7b1c8
+
+body.dark-theme .dynamic-tabs-bar .nav-tabs .nav-link:hover
+  border-color: #2f293d
+  color: #ffffff
+
+body.dark-theme .dynamic-tabs-bar .nav-tabs .nav-link.active
+  background-color: #252031
+  color: #c78aff
+  border-color: #352f44 #352f44 #252031
+  border-bottom: 2px solid #b66dff
+
+body.dark-theme .list-group-item
+  background-color: #1c1824
+  color: #e5e2ee
+  border-color: #2f293d
+
+body.dark-theme .modal-content
+  background-color: #1c1824
+  color: #e5e2ee
+  border-color: #352f44
+
+body.dark-theme .modal-header,
+body.dark-theme .modal-footer
+  border-color: #2f293d
+
+body.dark-theme .preview-box,
+body.dark-theme .icon-picker-panel
+  background-color: #16131d
+  border-color: #352f44 !important
+
+body.dark-theme .btn-light
+  background-color: #2b2638
+  border-color: #3d3550
+  color: #e5e2ee
+
+body.dark-theme .btn-close
+  filter: invert(1) grayscale(100%) brightness(200%)
+
+body.dark-theme .table > :not(caption) > * > *
+  border-color: #2f293d
+
+body.dark-theme .table-active
+  --bs-table-bg-state: rgba(182, 109, 255, 0.08)
+  --bs-table-color-state: #e5e2ee
+
+body.dark-theme .border-top,
+body.dark-theme .border-bottom
+  border-color: #2f293d !important

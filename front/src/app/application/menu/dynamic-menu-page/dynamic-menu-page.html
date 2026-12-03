@@ -1,0 +1,144 @@
+@if (context().matchedNode; as activeNode) {
+  <div class="page-header">
+    <h3 class="page-title">
+      <span class="page-title-icon bg-gradient-primary text-white me-2">
+        <i [class]="pageIcon()"></i>
+      </span>
+      {{ pageTitle() }}
+    </h3>
+    <nav aria-label="breadcrumb">
+      <ul class="breadcrumb">
+        @if (context().parentMainMenu; as parent) {
+          <li class="breadcrumb-item"><span>{{ parent.menuName }}</span></li>
+        }
+        @if (context().ownerMenu && context().ownerMenu?.id !== activeNode.id) {
+          <li class="breadcrumb-item"><span>{{ context().ownerMenu?.menuName }}</span></li>
+        }
+        <li class="breadcrumb-item active" aria-current="page">{{ activeNode.menuName }}</li>
+      </ul>
+    </nav>
+  </div>
+
+  <app-menu-tabs-bar (tabSelected)="onTabSelected($event)" />
+
+  @if (actionNotice()) {
+    <div class="alert alert-info d-flex align-items-center justify-content-between" role="alert">
+      <span><i class="mdi mdi-flash me-2"></i>{{ actionNotice() }}</span>
+      <button type="button" class="btn-close" aria-label="Close" (click)="actionNotice.set(null)"></button>
+    </div>
+  }
+
+  <div class="row">
+    <div class="col-12 grid-margin stretch-card">
+      <div class="card">
+        <div class="card-body">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+              <h4 class="card-title mb-1">
+                @if (currentTab(); as tab) {
+                  <i [class]="iconClass(tab.menuIcon, 'mdi mdi-tab') + ' text-primary me-2'"></i>
+                  {{ tab.menuName }}
+                } @else {
+                  <i [class]="pageIcon() + ' text-primary me-2'"></i>
+                  {{ activeNode.menuName }}
+                }
+              </h4>
+              <p class="text-muted mb-0 small">
+                Route: <code>{{ currentUrl() }}</code>
+              </p>
+            </div>
+
+            @if (canConfigureMenu()) {
+              <a
+                [routerLink]="['/application/menu/edit', activeNode.id]"
+                class="btn btn-sm btn-outline-primary"
+              >
+                <i class="mdi mdi-pencil me-1"></i>Configure Menu
+              </a>
+            }
+          </div>
+
+          @if (activeTakeActions().length > 0) {
+            <div class="mb-3">
+              <div class="small text-muted fw-semibold mb-2">Available Take-Actions</div>
+              <div class="d-flex flex-wrap gap-2">
+                @for (action of activeTakeActions(); track action.id) {
+                  @if (menuService.isNavigableRoute(action.menuRouting)) {
+                    <a
+                      [routerLink]="action.menuRouting"
+                      class="btn btn-sm btn-gradient-primary d-inline-flex align-items-center gap-1"
+                    >
+                      <i [class]="iconClass(action.menuIcon, 'mdi mdi-flash')"></i>
+                      <span>{{ action.menuName }}</span>
+                    </a>
+                  } @else {
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1"
+                      (click)="onActionTriggered(action)"
+                    >
+                      <i [class]="iconClass(action.menuIcon, 'mdi mdi-flash')"></i>
+                      <span>{{ action.menuName }}</span>
+                    </button>
+                  }
+                }
+              </div>
+            </div>
+          }
+
+          @if (context().subMenus.length > 0) {
+            <div class="mt-4">
+              <h6 class="fw-semibold mb-3">Sub-Menus</h6>
+              <div class="row">
+                @for (sub of context().subMenus; track sub.id) {
+                  <div class="col-md-4 mb-3">
+                    <a
+                      [routerLink]="sub.menuRouting || '/application/welcome'"
+                      class="card border text-decoration-none h-100"
+                    >
+                      <div class="card-body d-flex align-items-center gap-3">
+                        <span class="badge badge-gradient-info p-2">
+                          <i [class]="iconClass(sub.menuIcon, 'mdi mdi-chevron-right') + ' fs-5'"></i>
+                        </span>
+                        <div>
+                          <div class="fw-semibold">{{ sub.menuName }}</div>
+                          <small class="text-muted">{{ sub.menuRouting }}</small>
+                        </div>
+                      </div>
+                    </a>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+} @else {
+  <div class="row">
+    <div class="col-12 grid-margin">
+      <div class="card">
+        <div class="card-body text-center py-5">
+          <i class="mdi mdi-compass-off-outline display-4 text-muted"></i>
+          <h4 class="mt-3 mb-2">Dynamic Route Not Configured</h4>
+          <p class="text-muted mb-4">
+            No active menu or tab is currently registered for <code>{{ currentUrl() }}</code>.
+          </p>
+          <div class="d-flex flex-wrap justify-content-center gap-2">
+            <a
+              routerLink="/application/menu/add"
+              [queryParams]="{ routing: currentUrl() }"
+              class="btn btn-gradient-primary btn-sm"
+            >
+              <i class="mdi mdi-plus me-1"></i>Create Menu for This Route
+            </a>
+            <a routerLink="/application/menu/view" class="btn btn-outline-secondary btn-sm">
+              <i class="mdi mdi-format-list-bulleted me-1"></i>View Menus
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+}

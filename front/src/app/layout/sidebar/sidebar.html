@@ -1,0 +1,106 @@
+<ul class="nav">
+  <li class="nav-item nav-profile">
+    <a href="javascript:void(0)" class="nav-link">
+      <div class="nav-profile-image">
+        <img src="assets/images/faces/face1.jpg" alt="profile" />
+        <span class="login-status online"></span>
+      </div>
+      <div class="nav-profile-text d-flex flex-column">
+        <span class="font-weight-bold mb-2">{{ displayName() }}</span>
+        <span class="text-secondary text-small">{{ displaySubtitle() }}</span>
+      </div>
+      <i class="mdi mdi-bookmark-check text-success nav-profile-badge"></i>
+    </a>
+  </li>
+
+  <li class="nav-item" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+    <a class="nav-link" routerLink="/application/welcome" (click)="onNavigate()">
+      <span class="menu-title">Welcome</span>
+      <i class="mdi mdi-hand-wave menu-icon"></i>
+    </a>
+  </li>
+
+  @if (menuService.loadingTree() && dynamicMenus().length === 0) {
+    <li class="nav-item py-3 text-center text-muted small">
+      <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+      Loading menu...
+    </li>
+  }
+
+  @for (menu of dynamicMenus(); track menu.id) {
+    @if (menu.subMenus.length > 0) {
+      <li
+        class="nav-item"
+        [class.active]="isMenuActive(menu)"
+        [class.hover-open]="hoveredMenuId() === menu.id"
+        (mouseenter)="setHoveredMenu(menu.id)"
+        (mouseleave)="setHoveredMenu(null)"
+      >
+        <a
+          class="nav-link"
+          href="javascript:void(0)"
+          [attr.aria-expanded]="isExpanded(menu)"
+          (click)="toggleMenu(menu.id)"
+        >
+          <span class="menu-title">{{ menu.menuName }}</span>
+          <i class="menu-arrow"></i>
+          <i [class]="iconClass(menu.menuIcon, 'mdi mdi-folder-outline') + ' menu-icon'"></i>
+        </a>
+        <div class="collapse" [class.show]="isExpanded(menu)" [id]="'menu-group-' + menu.id">
+          <ul class="nav flex-column sub-menu">
+            @for (sub of menu.subMenus; track sub.id) {
+              <li class="nav-item">
+                <a
+                  class="nav-link"
+                  [routerLink]="sub.menuRouting || '/application/welcome'"
+                  routerLinkActive="active"
+                  (click)="onNavigate()"
+                >
+                  {{ sub.menuName }}
+                </a>
+              </li>
+            }
+          </ul>
+        </div>
+      </li>
+    } @else {
+      <li
+        class="nav-item"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: false }"
+        [class.active]="isMenuActive(menu)"
+        [class.hover-open]="hoveredMenuId() === menu.id"
+        (mouseenter)="setHoveredMenu(menu.id)"
+        (mouseleave)="setHoveredMenu(null)"
+      >
+        <a
+          class="nav-link"
+          [routerLink]="resolveMenuLink(menu)"
+          (click)="onNavigate()"
+        >
+          <span class="menu-title">{{ menu.menuName }}</span>
+          <i [class]="iconClass(menu.menuIcon, 'mdi mdi-circle-outline') + ' menu-icon'"></i>
+        </a>
+      </li>
+    }
+  }
+
+  @if (
+    menuService.treeLoaded() &&
+    !menuService.loadingTree() &&
+    dynamicMenus().length === 0
+  ) {
+    @if (!authService.user()?.role) {
+      <li class="nav-item" routerLinkActive="active">
+        <a class="nav-link" routerLink="/application/menu/view" (click)="onNavigate()">
+          <span class="menu-title">Menu Management</span>
+          <i class="mdi mdi-menu menu-icon"></i>
+        </a>
+      </li>
+    } @else {
+      <li class="nav-item px-4 py-3 text-muted small">
+        <i class="mdi mdi-lock-outline me-1"></i>No menus assigned for your role
+      </li>
+    }
+  }
+</ul>

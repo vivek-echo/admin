@@ -1,0 +1,212 @@
+<div class="page-header">
+  <h3 class="page-title">
+    <span class="page-title-icon bg-gradient-primary text-white me-2">
+      <i
+        class="mdi"
+        [class.mdi-shield-plus]="!isEditMode()"
+        [class.mdi-pencil]="isEditMode()"
+      ></i>
+    </span>
+    {{ isEditMode() ? 'Edit Role' : 'Add Role' }}
+  </h3>
+  <nav aria-label="breadcrumb">
+    <ul class="breadcrumb">
+      <li class="breadcrumb-item"><span>Application</span></li>
+      <li class="breadcrumb-item">
+        <a routerLink="/application/role/view" class="text-decoration-none">Role Management</a>
+      </li>
+      <li class="breadcrumb-item active" aria-current="page">
+        {{ isEditMode() ? 'Edit' : 'Add' }}
+      </li>
+    </ul>
+  </nav>
+</div>
+
+<app-menu-tabs-bar [routeHint]="'/application/role/add'" />
+
+<div class="row">
+  <div class="col-lg-8 grid-margin stretch-card">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+          <div>
+            <h4 class="card-title mb-1">
+              {{ isEditMode() ? 'Update Role Details' : 'Create New Role' }}
+            </h4>
+            <p class="card-description mb-0 text-muted">
+              Define the role name and whether this role is currently active.
+            </p>
+          </div>
+          <a routerLink="/application/role/view" class="btn btn-outline-secondary btn-sm">
+            <i class="mdi mdi-format-list-bulleted me-1"></i>View All Roles
+          </a>
+        </div>
+
+        @if (errorMessage()) {
+          <div class="alert alert-danger d-flex align-items-center" role="alert">
+            <i class="mdi mdi-alert-circle-outline me-2 fs-5"></i>
+            <span>{{ errorMessage() }}</span>
+          </div>
+        }
+
+        @if (successMessage()) {
+          <div
+            class="alert alert-success d-flex flex-wrap align-items-center justify-content-between gap-2"
+            role="alert"
+          >
+            <div class="d-flex align-items-center">
+              <i class="mdi mdi-check-circle-outline me-2 fs-5"></i>
+              <span>{{ successMessage() }}</span>
+            </div>
+            <a routerLink="/application/role/view" class="btn btn-sm btn-success">
+              Go to View Roles
+            </a>
+          </div>
+        }
+
+        @if (isLoadingRecord()) {
+          <div class="text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="text-muted mt-2 mb-0">Loading role details...</p>
+          </div>
+        } @else {
+          <form [formGroup]="roleForm" (ngSubmit)="onSubmit(false)">
+            <!-- Role Name -->
+            <div class="mb-3">
+              <label class="form-label fw-semibold" for="roleName">
+                Role Name <span class="text-danger">*</span>
+              </label>
+              <input
+                id="roleName"
+                type="text"
+                class="form-control"
+                formControlName="roleName"
+                placeholder="e.g. Super Admin, Manager, Staff"
+                [class.is-invalid]="
+                  roleForm.controls.roleName.invalid && roleForm.controls.roleName.touched
+                "
+              />
+              @if (roleForm.controls.roleName.invalid && roleForm.controls.roleName.touched) {
+                <div class="invalid-feedback">
+                  @if (roleForm.controls.roleName.hasError('maxlength')) {
+                    Role Name must be 150 characters or fewer.
+                  } @else {
+                    Role Name is required.
+                  }
+                </div>
+              }
+              <small class="form-text text-muted">
+                Enter a unique name to identify this user role.
+              </small>
+            </div>
+
+            <!-- Is Active -->
+            <div class="mb-4">
+              <div class="form-check form-switch">
+                <input
+                  id="isActive"
+                  type="checkbox"
+                  class="form-check-input"
+                  role="switch"
+                  formControlName="isActive"
+                />
+                <label class="form-check-label fw-semibold" for="isActive">
+                  Is Active
+                </label>
+              </div>
+              <small class="form-text text-muted d-block mt-1">
+                Active roles are available for assignment across the application.
+              </small>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="d-flex flex-wrap gap-2">
+              <button
+                type="submit"
+                class="btn btn-gradient-primary"
+                [disabled]="isSubmitting()"
+              >
+                <i class="mdi mdi-content-save me-1"></i>
+                {{
+                  isSubmitting()
+                    ? 'Saving...'
+                    : isEditMode()
+                      ? 'Update Role'
+                      : 'Save Role'
+                }}
+              </button>
+
+              @if (!isEditMode()) {
+                <button
+                  type="button"
+                  class="btn btn-gradient-info"
+                  [disabled]="isSubmitting()"
+                  (click)="onSubmit(true)"
+                >
+                  <i class="mdi mdi-plus-circle-outline me-1"></i>
+                  Save &amp; Add Another
+                </button>
+              }
+
+              <button
+                type="button"
+                class="btn btn-light"
+                [disabled]="isSubmitting()"
+                (click)="onReset()"
+              >
+                <i class="mdi mdi-refresh me-1"></i>Reset
+              </button>
+
+              <a routerLink="/application/role/view" class="btn btn-outline-secondary ms-auto">
+                Cancel
+              </a>
+            </div>
+          </form>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Preview Panel -->
+  <div class="col-lg-4 grid-margin stretch-card">
+    <div class="card">
+      <div class="card-body">
+        <h4 class="card-title">
+          <i class="mdi mdi-eye-outline text-primary me-2"></i>Role Preview
+        </h4>
+        <p class="text-muted small mb-3">
+          Preview how this role will appear in the role directory.
+        </p>
+
+        <div class="p-3 rounded border preview-box">
+          <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+            <div class="d-flex align-items-center gap-2 min-w-0">
+              <i class="mdi mdi-shield-account text-primary fs-4"></i>
+              <span class="fw-semibold text-truncate">
+                {{ previewRoleName().trim() || 'Role Name' }}
+              </span>
+            </div>
+            <label
+              class="badge mb-0"
+              [class.badge-gradient-success]="previewIsActive()"
+              [class.badge-gradient-secondary]="!previewIsActive()"
+            >
+              {{ previewIsActive() ? 'ACTIVE' : 'INACTIVE' }}
+            </label>
+          </div>
+
+          <div class="small text-muted">
+            <div>
+              <strong>Status:</strong>
+              <span [class.text-success]="previewIsActive()" [class.text-danger]="!previewIsActive()">
+                {{ previewIsActive() ? 'Active (Enabled)' : 'Inactive (Disabled)' }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

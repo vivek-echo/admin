@@ -1,0 +1,20 @@
+<div class="container-scroller">
+  <nav
+    app-navbar
+    class="navbar default-layout-navbar col-lg-12 col-12 p-0 fixed-top d-flex flex-row"
+  ></nav>
+  <div class="container-fluid page-body-wrapper">
+    <nav
+      app-sidebar
+      class="sidebar sidebar-offcanvas"
+      [class.active]="layoutService.mobileSidebarOpen()"
+      id="sidebar"
+    ></nav>
+    <div class="main-panel">
+      <div class="content-wrapper">
+        <router-outlet />
+      </div>
+      <footer app-footer class="footer"></footer>
+    </div>
+  </div>
+</div>

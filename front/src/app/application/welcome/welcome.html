@@ -1,0 +1,108 @@
+<div class="page-header">
+  <h3 class="page-title">
+    <span class="page-title-icon bg-gradient-primary text-white me-2">
+      <i class="mdi mdi-hand-wave"></i>
+    </span>
+    Welcome
+  </h3>
+  <nav aria-label="breadcrumb">
+    <ul class="breadcrumb">
+      <li class="breadcrumb-item"><span>Application</span></li>
+      <li class="breadcrumb-item active" aria-current="page">Welcome</li>
+    </ul>
+  </nav>
+</div>
+
+<app-menu-tabs-bar />
+
+<div class="row">
+  <div class="col-12 grid-margin stretch-card">
+    <div class="card bg-gradient-primary card-img-holder text-white">
+      <div class="card-body">
+        <img
+          src="assets/images/dashboard/circle.svg"
+          class="card-img-absolute"
+          alt="circle-image"
+        />
+        <h2 class="mb-2">Welcome back, {{ displayName() }}!</h2>
+        <p class="mb-4 opacity-75">
+          You are signed in to the Vijay Electronics application workspace.
+        </p>
+        @if (canAccessDashboard()) {
+          <a routerLink="/dashboard" class="btn btn-light text-primary fw-semibold">
+            Go to Dashboard <i class="mdi mdi-arrow-right ms-1"></i>
+          </a>
+        }
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-md-6 grid-margin stretch-card">
+    <div class="card">
+      <div class="card-body">
+        <h4 class="card-title">
+          <i class="mdi mdi-badge-account text-primary me-2"></i>Account Overview
+        </h4>
+        <div class="table-responsive">
+          <table class="table mb-0">
+            <tbody>
+              <tr>
+                <td class="text-muted">Name</td>
+                <td class="fw-semibold">{{ displayName() }}</td>
+              </tr>
+              <tr>
+                <td class="text-muted">Code</td>
+                <td>{{ userCode() }}</td>
+              </tr>
+              <tr>
+                <td class="text-muted">Email</td>
+                <td>{{ userEmail() }}</td>
+              </tr>
+              <tr>
+                <td class="text-muted">Phone</td>
+                <td>{{ userPhone() }}</td>
+              </tr>
+              <tr>
+                <td class="text-muted">Role</td>
+                <td><span class="badge badge-gradient-info">{{ userRoleLabel() }}</span></td>
+              </tr>
+              <tr>
+                <td class="text-muted">Status</td>
+                <td><label class="badge badge-gradient-success mb-0">ACTIVE</label></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6 grid-margin stretch-card">
+    <div class="card">
+      <div class="card-body d-flex flex-column justify-content-between">
+        <div>
+          <h4 class="card-title"><i class="mdi mdi-compass text-info me-2"></i>Quick Navigation</h4>
+          <p class="text-muted mb-4">
+            Access your workspace analytics or manage your session from the shortcuts below.
+          </p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          @if (canAccessDashboard()) {
+            <a routerLink="/dashboard" class="btn btn-gradient-primary btn-sm">
+              <i class="mdi mdi-view-dashboard me-1"></i>Open Dashboard
+            </a>
+          }
+          <button
+            type="button"
+            class="btn btn-outline-secondary btn-sm"
+            (click)="authService.logout()"
+          >
+            <i class="mdi mdi-logout me-1"></i>Sign Out
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

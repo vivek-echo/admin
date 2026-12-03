@@ -1,0 +1,347 @@
+<div class="page-header">
+  <h3 class="page-title">
+    <span class="page-title-icon bg-gradient-primary text-white me-2">
+      <i class="mdi mdi-account-key"></i>
+    </span>
+    Assign Menu Permissions
+  </h3>
+  <nav aria-label="breadcrumb">
+    <ul class="breadcrumb">
+      <li class="breadcrumb-item"><span>Application</span></li>
+      <li class="breadcrumb-item">
+        <a routerLink="/application/permission/view" class="text-decoration-none">Menu Permissions</a>
+      </li>
+      <li class="breadcrumb-item active" aria-current="page">Assign</li>
+    </ul>
+  </nav>
+</div>
+
+<app-menu-tabs-bar [routeHint]="'/application/permission/assign'" />
+
+@if (errorMessage()) {
+  <div class="alert alert-danger d-flex align-items-center justify-content-between" role="alert">
+    <span><i class="mdi mdi-alert-circle-outline me-2"></i>{{ errorMessage() }}</span>
+    <button type="button" class="btn-close" aria-label="Close" (click)="errorMessage.set(null)"></button>
+  </div>
+}
+
+@if (statusMessage()) {
+  <div class="alert alert-success d-flex flex-wrap align-items-center justify-content-between gap-2" role="alert">
+    <span><i class="mdi mdi-check-circle-outline me-2"></i>{{ statusMessage() }}</span>
+    <div class="d-flex align-items-center gap-2">
+      <a routerLink="/application/permission/view" class="btn btn-sm btn-success">
+        View Role Permissions
+      </a>
+      <button type="button" class="btn-close" aria-label="Close" (click)="statusMessage.set(null)"></button>
+    </div>
+  </div>
+}
+
+<div class="card mb-4">
+  <div class="card-body">
+    <div class="row g-3 align-items-end">
+      <div class="col-lg-4 col-md-6">
+        <label class="form-label fw-semibold" for="roleSelector">
+          Select Role <span class="text-danger">*</span>
+        </label>
+        <select
+          id="roleSelector"
+          class="form-select"
+          [value]="selectedRoleId() ?? ''"
+          (change)="onRoleSelectChange($any($event.target).value)"
+        >
+          <option value="" [selected]="selectedRoleId() === null">-- Select a Role --</option>
+          @for (role of roleService.roles(); track role.id) {
+            <option [value]="role.id" [selected]="selectedRoleId() === role.id">
+              {{ role.roleName }}{{ role.isActive ? '' : ' (Inactive)' }}
+            </option>
+          }
+        </select>
+      </div>
+
+      @if (selectedRole() && copySourceRoles().length > 0) {
+        <div class="col-lg-4 col-md-6">
+          <label class="form-label fw-semibold" for="copyFromRole">Copy From Existing Role</label>
+          <div class="input-group">
+            <select
+              id="copyFromRole"
+              class="form-select"
+              [value]="copySourceRoleId() ?? ''"
+              (change)="onCopySourceChange($any($event.target).value)"
+            >
+              <option value="" [selected]="copySourceRoleId() === null">-- Choose source role --</option>
+              @for (src of copySourceRoles(); track src.id) {
+                <option [value]="src.id" [selected]="copySourceRoleId() === src.id">
+                  {{ src.roleName }}
+                </option>
+              }
+            </select>
+            <button
+              type="button"
+              class="btn btn-outline-primary"
+              [disabled]="!copySourceRoleId() || isSaving()"
+              (click)="copyFromSelectedRole()"
+            >
+              <i class="mdi mdi-content-copy me-1"></i>Copy
+            </button>
+          </div>
+        </div>
+      }
+
+      <div class="col-lg-4 col-md-12 d-flex flex-wrap justify-content-lg-end gap-2">
+        <a routerLink="/application/permission/view" class="btn btn-outline-secondary btn-sm">
+          <i class="mdi mdi-table-eye me-1"></i>View All Role Permissions
+        </a>
+        @if (selectedRole()) {
+          <span
+            class="badge align-self-center"
+            [class.badge-gradient-success]="isRoleConfigured()"
+            [class.badge-gradient-warning]="!isRoleConfigured()"
+          >
+            {{ isRoleConfigured() ? 'Configured' : 'Not Configured Yet' }}
+          </span>
+        }
+      </div>
+    </div>
+  </div>
+</div>
+
+@if (roleService.loadingList() && roleService.roles().length === 0) {
+  <div class="card">
+    <div class="card-body text-center py-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+      <p class="text-muted mt-2 mb-0">Loading roles...</p>
+    </div>
+  </div>
+} @else if (roleService.roles().length === 0) {
+  <div class="card">
+    <div class="card-body text-center py-5">
+      <i class="mdi mdi-shield-account display-4 text-muted"></i>
+      <h5 class="mt-3 mb-1">No Roles Available</h5>
+      <p class="text-muted mb-3">Create at least one role before assigning menu permissions.</p>
+      <a routerLink="/application/role/add" class="btn btn-gradient-primary btn-sm">
+        <i class="mdi mdi-plus me-1"></i>Create Role
+      </a>
+    </div>
+  </div>
+} @else if (!selectedRoleId()) {
+  <div class="card">
+    <div class="card-body text-center py-5">
+      <i class="mdi mdi-account-key-outline display-4 text-muted"></i>
+      <h5 class="mt-3 mb-1">Select a Role First</h5>
+      <p class="text-muted mb-0">
+        Choose a role from the <strong>Select Role</strong> dropdown above to load and assign its menu permissions.
+      </p>
+    </div>
+  </div>
+} @else {
+  <div class="card">
+    <div class="card-body">
+      <!-- Toolbar & Quick Actions -->
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <div class="d-flex flex-wrap align-items-center gap-2 flex-grow-1">
+          <div class="input-group input-group-sm" style="max-width: 240px">
+            <span class="input-group-text"><i class="mdi mdi-magnify"></i></span>
+            <input
+              type="text"
+              class="form-control"
+              placeholder="Search menu or route..."
+              [value]="searchTerm()"
+              (input)="searchTerm.set($any($event.target).value)"
+            />
+          </div>
+
+          <select
+            class="form-select form-select-sm"
+            style="max-width: 180px"
+            aria-label="Filter by menu type"
+            [value]="filterType()"
+            (change)="setTypeFilterFromSelect($any($event.target).value)"
+          >
+            <option value="">All Menu Types</option>
+            @for (opt of menuTypeOptions; track opt.value) {
+              <option [value]="opt.value">{{ opt.label }}</option>
+            }
+          </select>
+
+          <button type="button" class="btn btn-sm btn-outline-secondary" (click)="expandAll()">
+            Expand All
+          </button>
+          <button type="button" class="btn btn-sm btn-outline-secondary" (click)="collapseAll()">
+            Collapse All
+          </button>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <button
+            type="button"
+            class="btn btn-sm btn-outline-success"
+            (click)="setAllPermitted(true)"
+          >
+            <i class="mdi mdi-check-all me-1"></i>Select All
+          </button>
+          <button
+            type="button"
+            class="btn btn-sm btn-outline-danger"
+            (click)="setAllPermitted(false)"
+          >
+            <i class="mdi mdi-close-circle-outline me-1"></i>Clear All
+          </button>
+        </div>
+      </div>
+
+      <!-- Summary Chips -->
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-3 small">
+        <span class="badge badge-gradient-primary">
+          Permitted: {{ stats().permittedCount }} / {{ stats().totalMenus }}
+        </span>
+        <span class="badge bg-secondary">Main: {{ stats().mainMenus }}</span>
+        <span class="badge bg-secondary">Sub: {{ stats().subMenus }}</span>
+        <span class="badge bg-secondary">Tabs: {{ stats().tabs }}</span>
+        <span class="badge bg-secondary">Actions: {{ stats().takeActions }}</span>
+        @if (hasUnsavedChanges()) {
+          <span class="badge badge-gradient-warning ms-auto">Unsaved changes</span>
+        }
+      </div>
+
+      @if (permissionService.loadingRolePermissions()) {
+        <div class="text-center py-5">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+          </div>
+          <p class="text-muted mt-2 mb-0">Loading permissions...</p>
+        </div>
+      } @else if (visibleRows().length === 0) {
+        <div class="text-center py-5">
+          <i class="mdi mdi-menu display-4 text-muted"></i>
+          <h5 class="mt-3 mb-1">No matching menu items</h5>
+          <p class="text-muted mb-0">Try clearing your search or menu type filter.</p>
+        </div>
+      } @else {
+        <div class="table-responsive">
+          <table class="table align-middle mb-0">
+            <thead>
+              <tr>
+                <th style="width: 90px" class="text-center">
+                  <label class="d-inline-flex align-items-center gap-1 mb-0" style="cursor: pointer">
+                    <input
+                      type="checkbox"
+                      class="form-check-input mt-0"
+                      aria-label="Select all menus"
+                      [checked]="allMenusChecked()"
+                      (change)="setAllPermitted($any($event.target).checked)"
+                    />
+                    <span>Allow</span>
+                  </label>
+                </th>
+                <th>Menu Hierarchy</th>
+                <th>Route</th>
+                <th class="text-center" style="width: 110px">Branch</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of visibleRows(); track row.item.menuId) {
+                <tr [class.table-active]="row.item.isPermitted">
+                  <td class="text-center">
+                    <input
+                      type="checkbox"
+                      class="form-check-input"
+                      [attr.aria-label]="'Permit ' + row.item.menuName"
+                      [checked]="row.item.isPermitted"
+                      (change)="toggleMenuPermission(row.item.menuId, $any($event.target).checked)"
+                    />
+                  </td>
+
+                  <td>
+                    <div
+                      class="d-flex flex-wrap align-items-center gap-2"
+                      [style.padding-left.rem]="row.depth * 1.5"
+                    >
+                      @if (row.hasChildren && !searchTerm() && filterType() === '') {
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-link p-0 text-muted text-decoration-none"
+                          title="Expand or collapse children"
+                          (click)="toggleCollapse(row.item.menuId)"
+                        >
+                          <i
+                            class="mdi fs-5"
+                            [class.mdi-chevron-down]="!isCollapsed(row.item.menuId)"
+                            [class.mdi-chevron-right]="isCollapsed(row.item.menuId)"
+                          ></i>
+                        </button>
+                      } @else if (row.depth > 0) {
+                        <i class="mdi mdi-subdirectory-arrow-right text-muted"></i>
+                      }
+
+                      <i [class]="iconClass(row.item.menuIcon) + ' text-primary fs-5'"></i>
+                      <span class="fw-semibold">{{ row.item.menuName }}</span>
+                      <label class="badge mb-0" [class]="typeOption(row.item.menuType).badgeClass">
+                        {{ typeOption(row.item.menuType).shortLabel }}
+                      </label>
+                      @if (row.item.status !== 1) {
+                        <span class="badge bg-secondary">Inactive</span>
+                      }
+                    </div>
+                  </td>
+
+                  <td>
+                    @if (row.item.menuRouting) {
+                      <code class="small">{{ row.item.menuRouting }}</code>
+                    } @else {
+                      <span class="text-muted">—</span>
+                    }
+                  </td>
+
+                  <td class="text-center">
+                    @if (row.hasChildren) {
+                      <input
+                        type="checkbox"
+                        class="form-check-input"
+                        [title]="'Toggle ' + row.item.menuName + ' and all child items'"
+                        [attr.aria-label]="'Toggle branch ' + row.item.menuName"
+                        [checked]="isBranchChecked(row)"
+                        (change)="toggleBranch(row, $any($event.target).checked)"
+                      />
+                    } @else {
+                      <span class="text-muted small">—</span>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-4 pt-3 border-top">
+          <div class="text-muted small">
+            @if (selectedRole(); as role) {
+              Assigning permitted menus for <strong>{{ role.roleName }}</strong>
+            }
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <button
+              type="button"
+              class="btn btn-light"
+              [disabled]="isSaving()"
+              (click)="resetDraft()"
+            >
+              <i class="mdi mdi-refresh me-1"></i>Reset Changes
+            </button>
+            <button
+              type="button"
+              class="btn btn-gradient-primary"
+              [disabled]="isSaving()"
+              (click)="savePermissions()"
+            >
+              <i class="mdi mdi-content-save me-1"></i>
+              {{ isSaving() ? 'Saving...' : 'Save Permissions' }}
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+}

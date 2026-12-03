@@ -1,0 +1,279 @@
+<div class="page-header">
+  <h3 class="page-title">
+    <span class="page-title-icon bg-gradient-primary text-white me-2">
+      <i class="mdi mdi-shield-account"></i>
+    </span>
+    View Roles
+  </h3>
+  <nav aria-label="breadcrumb">
+    <ul class="breadcrumb">
+      <li class="breadcrumb-item"><span>Application</span></li>
+      <li class="breadcrumb-item"><span>Role Management</span></li>
+      <li class="breadcrumb-item active" aria-current="page">View</li>
+    </ul>
+  </nav>
+</div>
+
+<app-menu-tabs-bar [routeHint]="'/application/role/view'" />
+
+<!-- Summary Filter Cards -->
+<div class="row mb-2">
+  <div class="col-12 col-md-4 mb-3">
+    <button
+      type="button"
+      class="card w-100 text-start border menu-stat-card"
+      [class.border-primary]="filterStatus() === ''"
+      (click)="setStatusFilterCard('')"
+    >
+      <div class="card-body py-3 px-3">
+        <div class="text-muted small">All Roles</div>
+        <h4 class="mb-0 mt-1 fw-bold">{{ stats().total }}</h4>
+      </div>
+    </button>
+  </div>
+  <div class="col-6 col-md-4 mb-3">
+    <button
+      type="button"
+      class="card w-100 text-start border menu-stat-card"
+      [class.border-success]="filterStatus() === true"
+      (click)="setStatusFilterCard(true)"
+    >
+      <div class="card-body py-3 px-3">
+        <div class="text-muted small">Active Roles</div>
+        <h4 class="mb-0 mt-1 fw-bold text-success">{{ stats().active }}</h4>
+      </div>
+    </button>
+  </div>
+  <div class="col-6 col-md-4 mb-3">
+    <button
+      type="button"
+      class="card w-100 text-start border menu-stat-card"
+      [class.border-secondary]="filterStatus() === false"
+      (click)="setStatusFilterCard(false)"
+    >
+      <div class="card-body py-3 px-3">
+        <div class="text-muted small">Inactive Roles</div>
+        <h4 class="mb-0 mt-1 fw-bold text-secondary">{{ stats().inactive }}</h4>
+      </div>
+    </button>
+  </div>
+</div>
+
+@if (errorMessage()) {
+  <div class="alert alert-danger d-flex align-items-center justify-content-between" role="alert">
+    <span><i class="mdi mdi-alert-circle-outline me-2"></i>{{ errorMessage() }}</span>
+    <button type="button" class="btn-close" aria-label="Close" (click)="errorMessage.set(null)"></button>
+  </div>
+}
+
+@if (statusMessage()) {
+  <div class="alert alert-success d-flex align-items-center justify-content-between" role="alert">
+    <span><i class="mdi mdi-check-circle-outline me-2"></i>{{ statusMessage() }}</span>
+    <button type="button" class="btn-close" aria-label="Close" (click)="statusMessage.set(null)"></button>
+  </div>
+}
+
+<div class="card">
+  <div class="card-body">
+    <!-- Toolbar -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+      <div class="d-flex flex-wrap align-items-center gap-2 flex-grow-1">
+        <div class="input-group input-group-sm" style="max-width: 260px">
+          <span class="input-group-text"><i class="mdi mdi-magnify"></i></span>
+          <input
+            type="text"
+            class="form-control"
+            placeholder="Search role name..."
+            [value]="searchTerm()"
+            (input)="searchTerm.set($any($event.target).value)"
+          />
+        </div>
+
+        <select
+          class="form-select form-select-sm"
+          style="max-width: 150px"
+          aria-label="Filter by status"
+          [value]="filterStatus() === '' ? '' : filterStatus() ? 'true' : 'false'"
+          (change)="setStatusFilter($any($event.target).value)"
+        >
+          <option value="">All Status</option>
+          <option value="true">Active</option>
+          <option value="false">Inactive</option>
+        </select>
+
+        @if (searchTerm() || filterStatus() !== '') {
+          <button type="button" class="btn btn-sm btn-outline-secondary" (click)="clearFilters()">
+            Clear
+          </button>
+        }
+      </div>
+
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <button
+          type="button"
+          class="btn btn-sm btn-outline-secondary"
+          title="Refresh roles"
+          [disabled]="roleService.loadingList()"
+          (click)="refreshRoles()"
+        >
+          <i class="mdi mdi-refresh"></i>
+        </button>
+
+        @if (canAdd()) {
+          <a routerLink="/application/role/add" class="btn btn-sm btn-gradient-primary">
+            <i class="mdi mdi-plus me-1"></i>Add Role
+          </a>
+        }
+      </div>
+    </div>
+
+    @if (roleService.loadingList() && roleService.roles().length === 0) {
+      <div class="text-center py-5">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Loading...</span>
+        </div>
+        <p class="text-muted mt-2 mb-0">Loading roles...</p>
+      </div>
+    } @else if (filteredRoles().length === 0) {
+      <div class="text-center py-5">
+        <i class="mdi mdi-shield-account display-4 text-muted"></i>
+        <h5 class="mt-3 mb-1">No roles found</h5>
+        <p class="text-muted mb-3">
+          Try clearing your filters or create a new role to manage access.
+        </p>
+        @if (canAdd()) {
+          <a routerLink="/application/role/add" class="btn btn-gradient-primary btn-sm">
+            <i class="mdi mdi-plus me-1"></i>Create First Role
+          </a>
+        }
+      </div>
+    } @else {
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Role Name</th>
+              <th>Is Active</th>
+              <th>Created</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of filteredRoles(); track item.id; let idx = $index) {
+              <tr>
+                <td>
+                  <span class="badge bg-secondary">{{ idx + 1 }}</span>
+                </td>
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    <i class="mdi mdi-shield-account text-primary fs-5"></i>
+                    <span class="fw-semibold">{{ item.roleName }}</span>
+                  </div>
+                </td>
+                <td>
+                  <button
+                    type="button"
+                    class="btn btn-sm p-0 border-0 bg-transparent"
+                    title="Click to toggle status"
+                    [disabled]="isMutating()"
+                    (click)="toggleStatus(item)"
+                  >
+                    <label
+                      class="badge mb-0"
+                      style="cursor: pointer"
+                      [class.badge-gradient-success]="item.isActive"
+                      [class.badge-gradient-secondary]="!item.isActive"
+                    >
+                      {{ item.isActive ? 'ACTIVE' : 'INACTIVE' }}
+                    </label>
+                  </button>
+                </td>
+                <td class="text-muted small">
+                  @if (item.created_at) {
+                    {{ item.created_at | date: 'mediumDate' }}
+                  } @else {
+                    —
+                  }
+                </td>
+                <td class="text-end">
+                  <div class="d-inline-flex gap-1">
+                    @if (canManagePermissions()) {
+                      <a
+                        [routerLink]="['/application/permission/assign', item.id]"
+                        class="btn btn-sm btn-outline-info"
+                        title="Assign Menu Permissions"
+                      >
+                        <i class="mdi mdi-account-key"></i>
+                      </a>
+                    }
+                    <a
+                      [routerLink]="['/application/role/edit', item.id]"
+                      class="btn btn-sm btn-outline-primary"
+                      title="Edit"
+                    >
+                      <i class="mdi mdi-pencil"></i>
+                    </a>
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-danger"
+                      title="Delete"
+                      (click)="openDeleteConfirm(item)"
+                    >
+                      <i class="mdi mdi-delete"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+@if (pendingDelete(); as target) {
+  <div class="modal d-block" tabindex="-1" role="dialog" style="background: rgba(0, 0, 0, 0.55)">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">
+            <i class="mdi mdi-alert-outline text-danger me-2"></i>Confirm Delete
+          </h5>
+          <button
+            type="button"
+            class="btn-close"
+            aria-label="Close"
+            (click)="cancelDelete()"
+          ></button>
+        </div>
+        <div class="modal-body">
+          <p class="mb-0">
+            Are you sure you want to delete role
+            <strong>{{ target.roleName }}</strong>?
+          </p>
+        </div>
+        <div class="modal-footer">
+          <button
+            type="button"
+            class="btn btn-outline-secondary btn-sm"
+            [disabled]="isMutating()"
+            (click)="cancelDelete()"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            class="btn btn-danger btn-sm"
+            [disabled]="isMutating()"
+            (click)="confirmDelete()"
+          >
+            {{ isMutating() ? 'Deleting...' : 'Delete' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
